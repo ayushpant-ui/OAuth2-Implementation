@@ -13,7 +13,7 @@ export class AuthService {
     string,
     {
         codeVerifier:string ;
-        nounce: string  ; 
+        nonce: string  ; 
         expiresAt : number ; 
     }>();
 
@@ -28,11 +28,11 @@ export class AuthService {
         const codeChallenger = createHash('sha256').update(codeVerifier).digest('base64url');
 
         // Generating OICD nounce 
-        const nounce = randomBytes(32).toString('hex');
+        const nonce = randomBytes(32).toString('hex');
 
         this.oauthTransactions.set(state,{
             codeVerifier,
-            nounce,
+            nonce,
             expiresAt: Date.now() + 5*60*1000,
         });
 
@@ -52,9 +52,9 @@ export class AuthService {
         )
 
         googleAuthURL.searchParams.set(
-            'response_code',
+            'response_type',
             'code'
-        )
+        ) 
 
         googleAuthURL.searchParams.set(
             'scope',
@@ -66,7 +66,7 @@ export class AuthService {
         )
 
         googleAuthURL.searchParams.set(
-            'code_challenger',
+            'code_challenge',
             codeChallenger
         )
 
@@ -75,7 +75,7 @@ export class AuthService {
             'S256'
         )
 
-        googleAuthURL.searchParams.set('nounce',nounce)
+        googleAuthURL.searchParams.set('nonce',nonce)
     
     return{
         url:googleAuthURL.toString(),
