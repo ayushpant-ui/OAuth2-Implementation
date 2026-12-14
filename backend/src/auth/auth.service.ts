@@ -22,7 +22,7 @@ export class AuthService {
         const state = randomBytes(32).toString('hex');
 
         //Generating PKCE Code verifier 
-        const codeVerifier = randomBytes(32).toString('base64url')
+        const codeVerifier = randomBytes(32).toString('base64url');
 
         //Generating PKCE Code Challenger 
         const codeChallenger = createHash('sha256').update(codeVerifier).digest('base64url');

@@ -47,4 +47,8 @@ export class AuthController {
     // Redirect the browser to Google.
     return res.redirect(url);
   }
+
+  @Get('google/callback')
+  async googleCallback(@Res() res: Response) {
+}
 }
