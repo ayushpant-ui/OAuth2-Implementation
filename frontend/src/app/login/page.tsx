@@ -6,18 +6,33 @@ import Link from "next/link";
 export default function LoginPage() {
   const [loadingProvider, setLoadingProvider] = useState<"google" | "github" | null>(null);
 
-  const handleOAuthLogin = (provider: "google" | "github") => {
-    setLoadingProvider(provider);
-    
-    // Replace these URLs with your NestJS backend OAuth endpoints
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/${provider}`;
-    console.log(`Initiating OAuth 2.0 Authorization Code Flow with ${provider}...`);
-    
-    setTimeout(() => {
-      setLoadingProvider(null);
-    }, 1500);
-  };
+const handleOAuthLogin = async (provider: "google" | "github") => {
+  setLoadingProvider(provider);
 
+  try {
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const res = await fetch(`${backendUrl}/auth/${provider}`);
+
+    if (!res.ok) {
+      throw new Error(`Failed to get ${provider} authorization URL`);
+    }
+
+    const data: { url: string; state?: string } = await res.json();
+
+    // Save state before leaving the page so you can verify it on callback
+    if (data.state) {
+      sessionStorage.setItem(`oauth_state_${provider}`, data.state);
+    }
+
+    if (data.url) {
+      window.location.href = data.url;
+    }
+  } catch (err) {
+    console.error("OAuth initiation error:", err);
+    setLoadingProvider(null);
+  }
+};
   return (
     <div className="min-h-screen bg-[#07080a] text-zinc-100 flex flex-col relative overflow-hidden selection:bg-sky-500/30">
       {/* Subtle Radial Blue Ambient Glow matching your hero background */}
