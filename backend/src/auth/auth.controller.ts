@@ -26,34 +26,34 @@ export class AuthController {
     // Redirect the browser to Google.
     return res.redirect(url);
   }
-
-  @Get('google/callback')
-  async googleCallback(
-    @Query('code') code: string | undefined,
-    @Query('state') state: string | undefined,
-    @Query('error') error: string | undefined,
-    @Res() res: Response,
-  ) {
-    if (error) {
-      throw new BadRequestException(`OAuth provider error: ${error}`);
-    }
-
-    if (!code || !state) {
-      throw new BadRequestException('Missing code or state query parameter');
-    }
-
-    const result = await this.authService.handleGoogleCallback(code, state);
-
-    const frontendUrl =
-      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
-
-    const redirectUrl = new URL('/callback', frontendUrl);
-    redirectUrl.searchParams.set('provider', 'google');
-    redirectUrl.searchParams.set('email', result.user.email ?? '');
-    redirectUrl.searchParams.set('name', result.user.name ?? '');
-    redirectUrl.searchParams.set('accessToken', result.appAccessToken);
-
-    return res.redirect(redirectUrl.toString());
-  }
 }
+//   @Get('google/callback')
+//   async googleCallback(
+//     @Query('code') code: string | undefined,
+//     @Query('state') state: string | undefined,
+//     @Query('error') error: string | undefined,
+//     @Res() res: Response,
+//   ) {
+//     if (error) {
+//       throw new BadRequestException(`OAuth provider error: ${error}`);
+//     }
+
+//     if (!code || !state) {
+//       throw new BadRequestException('Missing code or state query parameter');
+//     }
+
+//     const result = await this.authService.handleGoogleCallback(code, state);
+
+//     const frontendUrl =
+//       this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+
+//     const redirectUrl = new URL('/callback', frontendUrl);
+//     redirectUrl.searchParams.set('provider', 'google');
+//     redirectUrl.searchParams.set('email', result.user.email ?? '');
+//     redirectUrl.searchParams.set('name', result.user.name ?? '');
+//     redirectUrl.searchParams.set('accessToken', result.appAccessToken);
+
+//     return res.redirect(redirectUrl.toString());
+//   }
+// }
 
